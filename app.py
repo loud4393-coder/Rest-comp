@@ -36,6 +36,11 @@ def money(value):
 def index():
     return send_from_directory("static", "index.html")
 
+@app.get("/builder.html")
+def builder_page():
+    return send_from_directory("static", "builder.html")
+
+
 @app.get("/product.html")
 def product_page():
     return send_from_directory("static", "product.html")
@@ -58,6 +63,76 @@ def checkout_page():
 def health():
     return jsonify({"ok": True, "service": "core-tech-store-demo-v1", "telegram_configured": bool(BOT_TOKEN and ADMIN_ID)})
 
+
+
+BUILD_PARTS = {
+    "cpu-9800": {"slot":"cpu","name":"AMD Ryzen 7 9800X3D","price":7200,"platform":"AM5"},
+    "cpu-9700": {"slot":"cpu","name":"AMD Ryzen 7 9700X","price":5900,"platform":"AM5"},
+    "mb-b850": {"slot":"board","name":"ASUS TUF Gaming B850-PLUS","price":3150,"platform":"AM5","memory":"DDR5","form":"ATX"},
+    "mb-b650m": {"slot":"board","name":"MSI B650M Mortar WiFi","price":2750,"platform":"AM5","memory":"DDR5","form":"mATX"},
+    "gpu-5070ti": {"slot":"gpu","name":"GeForce RTX 5070 Ti 16 GB","price":12900,"length":305,"min_watt":750},
+    "gpu-5070": {"slot":"gpu","name":"GeForce RTX 5070 12 GB","price":9900,"length":280,"min_watt":650},
+    "gpu-5060ti": {"slot":"gpu","name":"GeForce RTX 5060 Ti 16 GB","price":6900,"length":250,"min_watt":650},
+    "ram-32": {"slot":"ram","name":"Kingston Fury Beast 32 GB DDR5","price":1850,"type":"DDR5"},
+    "ram-64": {"slot":"ram","name":"Kingston Fury Beast 64 GB DDR5","price":3200,"type":"DDR5"},
+    "ssd-2tb": {"slot":"storage","name":"Samsung 990 PRO 2 TB NVMe","price":2450},
+    "ssd-1tb": {"slot":"storage","name":"WD Black SN770 1 TB NVMe","price":1250},
+    "psu-850": {"slot":"psu","name":"Corsair RM850e 850 W Gold","price":1850,"watt":850},
+    "psu-750": {"slot":"psu","name":"DeepCool PN750M 750 W Gold","price":1350,"watt":750},
+    "case-atx": {"slot":"case","name":"Lian Li Lancool 216","price":1450,"form":"ATX","gpu_max":392},
+    "case-matx": {"slot":"case","name":"DeepCool CH360","price":950,"form":"mATX","gpu_max":320},
+    "cooler-air": {"slot":"cooler","name":"DeepCool AK620","price":850},
+    "cooler-liquid": {"slot":"cooler","name":"DeepCool LS720 360","price":1650},
+}
+BUILD_SLOTS = ("cpu", "board", "gpu", "ram", "storage", "psu", "case", "cooler")
+
+@app.post("/api/demo-build")
+def demo_build():
+    if not BOT_TOKEN or not ADMIN_ID:
+        return jsonify({"error": "Запросы на сборку пока не подключены."}), 503
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        return jsonify({"error": "Некорректный запрос."}), 400
+    name = clean(payload.get("name"), 80)
+    phone = clean(payload.get("phone"), 40)
+    parts = payload.get("parts")
+    if not name or len(phone) < 6 or not re.search(r"\d", phone):
+        return jsonify({"error": "Укажите имя и корректный номер телефона."}), 400
+    if not isinstance(parts, dict) or set(parts.keys()) != set(BUILD_SLOTS):
+        return jsonify({"error": "Не все компоненты выбраны."}), 400
+    chosen = {}
+    for slot in BUILD_SLOTS:
+        item = BUILD_PARTS.get(clean(parts.get(slot), 40))
+        if not item or item["slot"] != slot:
+            return jsonify({"error": "Проверьте выбранные комплектующие."}), 400
+        chosen[slot] = item
+    cpu, board, gpu, ram, psu, case = (chosen[k] for k in ("cpu", "board", "gpu", "ram", "psu", "case"))
+    if cpu["platform"] != board["platform"] or board["memory"] != ram["type"]:
+        return jsonify({"error": "Несовместимый сокет или тип памяти."}), 400
+    if board["form"] == "ATX" and case["form"] != "ATX":
+        return jsonify({"error": "Корпус не поддерживает формат материнской платы."}), 400
+    if gpu["length"] > case["gpu_max"] or psu["watt"] < gpu["min_watt"]:
+        return jsonify({"error": "Проверьте длину видеокарты и мощность блока питания."}), 400
+    total = sum(x["price"] for x in chosen.values())
+    request_number = secrets.token_hex(3).upper()
+    lines = ["<b>🧩 CORE — ЗАПРОС НА СБОРКУ ПК</b>", f"<b>Запрос:</b> <code>CORE-{request_number}</code>", "", f"<b>Имя:</b> {html.escape(name)}", f"<b>Телефон:</b> <code>{html.escape(phone)}</code>", "", "<b>Комплектующие:</b>"]
+    for slot in BUILD_SLOTS:
+        item = chosen[slot]
+        lines.append(f"• {html.escape(item['name'])} — {money(item['price'])} TMT")
+    lines.extend(["", f"<b>Предварительная сумма: {money(total)} TMT</b>", "<i>Демо-запрос. Совместимость и наличие необходимо подтвердить с клиентом.</i>"])
+    try:
+        response = requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage", json={"chat_id": ADMIN_ID, "text": "\n".join(lines), "parse_mode": "HTML", "disable_web_page_preview": True}, timeout=8)
+        if not response.ok:
+            app.logger.error("Telegram build API error: status=%s body=%s", response.status_code, response.text[:1000])
+            return jsonify({"error": "Telegram отклонил запрос. Проверьте настройки бота."}), 502
+        result = response.json()
+        if not result.get("ok"):
+            app.logger.error("Telegram build rejected: %s", result)
+            return jsonify({"error": "Не удалось отправить запрос в Telegram."}), 502
+    except (requests.RequestException, ValueError):
+        app.logger.exception("Telegram build delivery failed")
+        return jsonify({"error": "Telegram временно не отвечает."}), 502
+    return jsonify({"ok": True, "request_number": f"CORE-{request_number}", "total": total})
 
 @app.post("/api/demo-order")
 def demo_order():
