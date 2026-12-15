@@ -1,24 +1,176 @@
-const PARTS={
- cpu:[{id:'cpu-9800',name:'AMD Ryzen 7 9800X3D',price:7200,platform:'AM5',meta:'8 ядер / 16 потоков · 3D V-Cache',tag:'GAMING CPU',maker:'AMD'},{id:'cpu-9700',name:'AMD Ryzen 7 9700X',price:5900,platform:'AM5',meta:'8 ядер / 16 потоков',tag:'DESKTOP CPU',maker:'AMD'}],
- board:[{id:'mb-b850',name:'ASUS TUF Gaming B850-PLUS',price:3150,platform:'AM5',memory:'DDR5',form:'ATX',meta:'AMD B850 · AM5 · DDR5 · ATX',tag:'MOTHERBOARD',maker:'ASUS'},{id:'mb-b650m',name:'MSI B650M Mortar WiFi',price:2750,platform:'AM5',memory:'DDR5',form:'mATX',meta:'AMD B650 · AM5 · DDR5 · mATX',tag:'MOTHERBOARD',maker:'MSI'}],
- gpu:[{id:'gpu-5070ti',name:'GeForce RTX 5070 Ti 16 GB',price:12900,length:305,meta:'16 GB GDDR7 · ориентир 300 W',tag:'GRAPHICS',maker:'NVIDIA'},{id:'gpu-5070',name:'GeForce RTX 5070 12 GB',price:9900,length:280,meta:'12 GB GDDR7 · ориентир 250 W',tag:'GRAPHICS',maker:'NVIDIA'},{id:'gpu-5060ti',name:'GeForce RTX 5060 Ti 16 GB',price:6900,length:250,meta:'16 GB GDDR7 · ориентир 180 W',tag:'GRAPHICS',maker:'NVIDIA'}],
- ram:[{id:'ram-32',name:'Kingston Fury Beast 32 GB DDR5',price:1850,type:'DDR5',meta:'2 × 16 GB · 6000 MT/s',tag:'MEMORY',maker:'KINGSTON'},{id:'ram-64',name:'Kingston Fury Beast 64 GB DDR5',price:3200,type:'DDR5',meta:'2 × 32 GB · 6000 MT/s',tag:'MEMORY',maker:'KINGSTON'}],
- storage:[{id:'ssd-2tb',name:'Samsung 990 PRO 2 TB NVMe',price:2450,meta:'PCIe 4.0 · M.2 2280',tag:'NVME SSD',maker:'SAMSUNG'},{id:'ssd-1tb',name:'WD Black SN770 1 TB NVMe',price:1250,meta:'PCIe 4.0 · M.2 2280',tag:'NVME SSD',maker:'WD'}],
- psu:[{id:'psu-850',name:'Corsair RM850e 850 W Gold',price:1850,watt:850,meta:'850 W · 80+ Gold · модульный',tag:'POWER SUPPLY',maker:'CORSAIR'},{id:'psu-750',name:'DeepCool PN750M 750 W Gold',price:1350,watt:750,meta:'750 W · 80+ Gold',tag:'POWER SUPPLY',maker:'DEEPCOOL'}],
- case:[{id:'case-atx',name:'Lian Li Lancool 216',price:1450,form:'ATX',gpuMax:392,meta:'Mid Tower · ATX · GPU до 392 мм',tag:'PC CASE',maker:'LIAN LI'},{id:'case-matx',name:'DeepCool CH360',price:950,form:'mATX',gpuMax:320,meta:'mATX · GPU до 320 мм',tag:'PC CASE',maker:'DEEPCOOL'}],
- cooler:[{id:'cooler-air',name:'DeepCool AK620',price:850,meta:'Воздушное охлаждение · башня',tag:'CPU COOLER',maker:'DEEPCOOL'},{id:'cooler-liquid',name:'DeepCool LS720 360',price:1650,meta:'Жидкостное охлаждение · 360 мм',tag:'LIQUID COOLING',maker:'DEEPCOOL'}]
+/* CORE PC Builder — interactive three-zone component composer. */
+const PARTS = {
+  cpu: [
+    {id:'cpu-9800',name:'AMD Ryzen 7 9800X3D',price:7200,platform:'AM5',meta:'8 ядер / 16 потоков · 3D V-Cache',tag:'GAMING CPU',maker:'AMD'},
+    {id:'cpu-9700',name:'AMD Ryzen 7 9700X',price:5900,platform:'AM5',meta:'8 ядер / 16 потоков',tag:'DESKTOP CPU',maker:'AMD'}
+  ],
+  gpu: [
+    {id:'gpu-5070ti',name:'GeForce RTX 5070 Ti 16 GB',price:12900,length:305,minWatt:750,meta:'16 GB GDDR7 · ориентир 300 W',tag:'GRAPHICS',maker:'NVIDIA'},
+    {id:'gpu-5070',name:'GeForce RTX 5070 12 GB',price:9900,length:280,minWatt:650,meta:'12 GB GDDR7 · ориентир 250 W',tag:'GRAPHICS',maker:'NVIDIA'},
+    {id:'gpu-5060ti',name:'GeForce RTX 5060 Ti 16 GB',price:6900,length:250,minWatt:650,meta:'16 GB GDDR7 · ориентир 180 W',tag:'GRAPHICS',maker:'NVIDIA'}
+  ],
+  board: [
+    {id:'mb-b850',name:'ASUS TUF Gaming B850-PLUS',price:3150,platform:'AM5',memory:'DDR5',form:'ATX',meta:'AMD B850 · AM5 · DDR5 · ATX',tag:'MOTHERBOARD',maker:'ASUS'},
+    {id:'mb-b650m',name:'MSI B650M Mortar WiFi',price:2750,platform:'AM5',memory:'DDR5',form:'mATX',meta:'AMD B650 · AM5 · DDR5 · mATX',tag:'MOTHERBOARD',maker:'MSI'}
+  ],
+  ram: [
+    {id:'ram-32',name:'Kingston Fury Beast 32 GB DDR5',price:1850,type:'DDR5',meta:'2 × 16 GB · 6000 MT/s',tag:'MEMORY',maker:'KINGSTON'},
+    {id:'ram-64',name:'Kingston Fury Beast 64 GB DDR5',price:3200,type:'DDR5',meta:'2 × 32 GB · 6000 MT/s',tag:'MEMORY',maker:'KINGSTON'}
+  ],
+  storage: [
+    {id:'ssd-2tb',name:'Samsung 990 PRO 2 TB NVMe',price:2450,meta:'PCIe 4.0 · M.2 2280',tag:'NVME SSD',maker:'SAMSUNG'},
+    {id:'ssd-1tb',name:'WD Black SN770 1 TB NVMe',price:1250,meta:'PCIe 4.0 · M.2 2280',tag:'NVME SSD',maker:'WD'}
+  ],
+  psu: [
+    {id:'psu-850',name:'Corsair RM850e 850 W Gold',price:1850,watt:850,meta:'850 W · 80+ Gold · модульный',tag:'POWER SUPPLY',maker:'CORSAIR'},
+    {id:'psu-750',name:'DeepCool PN750M 750 W Gold',price:1350,watt:750,meta:'750 W · 80+ Gold',tag:'POWER SUPPLY',maker:'DEEPCOOL'}
+  ],
+  case: [
+    {id:'case-atx',name:'Lian Li Lancool 216',price:1450,form:'ATX',gpuMax:392,meta:'Mid Tower · ATX · GPU до 392 мм',tag:'PC CASE',maker:'LIAN LI'},
+    {id:'case-matx',name:'DeepCool CH360',price:950,form:'mATX',gpuMax:320,meta:'mATX · GPU до 320 мм',tag:'PC CASE',maker:'DEEPCOOL'}
+  ],
+  cooler: [
+    {id:'cooler-air',name:'DeepCool AK620',price:850,meta:'Воздушное охлаждение · башня',tag:'CPU COOLER',maker:'DEEPCOOL'},
+    {id:'cooler-liquid',name:'DeepCool LS720 360',price:1650,meta:'Жидкостное охлаждение · 360 мм',tag:'LIQUID COOLING',maker:'DEEPCOOL'}
+  ]
 };
-const CATEGORIES=[{key:'cpu',name:'Процессоры / чипы',short:'CPU',hint:'Основа вычислительной мощности',icon:'cpu'},{key:'board',name:'Материнские платы',short:'BOARD',hint:'Платформа и подключение компонентов',icon:'▦'},{key:'gpu',name:'Видеокарты',short:'GPU',hint:'Графика, игры и рабочие задачи',icon:'▰'},{key:'ram',name:'Оперативная память',short:'RAM',hint:'Объём и скорость памяти',icon:'▤'},{key:'storage',name:'SSD / накопители',short:'STORAGE',hint:'Место для системы и файлов',icon:'▣'},{key:'psu',name:'Блоки питания',short:'POWER',hint:'Питание всей конфигурации',icon:'ϟ'},{key:'case',name:'Корпуса',short:'CASE',hint:'Формат и пространство системы',icon:'▱'},{key:'cooler',name:'Охлаждение',short:'COOLING',hint:'Температуры и акустика',icon:'❄'}];
-const ORDER=CATEGORIES.map(x=>x.key),$=s=>document.querySelector(s),fmt=n=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0}).format(n)+' TMT';
-let active='cpu',state={};try{state=JSON.parse(localStorage.getItem('corePcDraft')||'{}')||{}}catch(_){state={}}
-function available(k){let a=PARTS[k].slice();if(k==='board'&&state.cpu)a=a.filter(x=>x.platform===state.cpu.platform);if(k==='ram'&&state.board)a=a.filter(x=>x.type===state.board.memory);if(k==='case'&&state.board)a=a.filter(x=>x.form==='ATX'||state.board.form==='mATX');if(k==='psu'&&state.gpu)a=a.filter(x=>x.watt>=(state.gpu.id==='gpu-5070ti'?750:650));if(k==='case'&&state.gpu)a=a.filter(x=>x.gpuMax>=state.gpu.length);return a}
-function issues(){const a=[];if(state.cpu&&state.board&&state.cpu.platform!==state.board.platform)a.push('Сокет процессора не совпадает с материнской платой.');if(state.board&&state.ram&&state.board.memory!==state.ram.type)a.push('Тип памяти не поддерживается платой.');if(state.board&&state.case&&state.board.form==='ATX'&&state.case.form!=='ATX')a.push('Плата ATX не помещается в выбранный корпус.');if(state.gpu&&state.case&&state.gpu.length>state.case.gpuMax)a.push('Видеокарта не помещается в корпус.');if(state.gpu&&state.psu&&state.psu.watt<(state.gpu.id==='gpu-5070ti'?750:650))a.push('Мощности блока питания может быть недостаточно.');return a}
-function persist(){localStorage.setItem('corePcDraft',JSON.stringify(state))}
-function renderCategories(){const root=$('#builderCategories');root.innerHTML=CATEGORIES.map(c=>`<button class="builder-category ${active===c.key?'is-active':''}" data-category="${c.key}"><span class="builder-category-icon">${c.icon}</span><span class="builder-category-name">${c.name}</span><span class="builder-category-count">${state[c.key]?'✓':'+'}</span></button>`).join('');root.querySelectorAll('[data-category]').forEach(b=>b.addEventListener('click',()=>{active=b.dataset.category;renderCategories();renderProducts();if(window.innerWidth<=760)$('#builderDraftZone').classList.remove('draft-expanded')}))}
-function renderProducts(){const c=CATEGORIES.find(x=>x.key===active),q=$('#builderSearch').value.trim().toLowerCase(),items=available(active).filter(x=>(x.name+' '+x.meta+' '+x.maker).toLowerCase().includes(q));$('#activeCategoryTitle').textContent=c.name;$('#activeCategoryHint').textContent=c.hint;$('#builderProductGrid').innerHTML=items.map(x=>{const selected=state[active]?.id===x.id;return `<article class="builder-product-card"><div class="builder-product-visual visual-${active}"><span>${x.tag}</span><strong>${x.maker}</strong><small>CORE COMPONENTS</small></div><div class="builder-product-info"><div class="builder-product-maker">${x.maker}</div><h3>${x.name}</h3><p>${x.meta}</p><div class="builder-product-buy"><strong>${fmt(x.price)}</strong><button class="builder-add ${selected?'is-added':''}" data-add="${x.id}" aria-label="${selected?'Уже в черновике':'Добавить в черновик'}">${selected?'✓':'+'}</button></div></div></article>`}).join('');$('#builderEmpty').hidden=items.length>0;$('#builderProductGrid').querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()=>addPart(b.dataset.add)))}
-function addPart(id){const item=PARTS[active].find(x=>x.id===id);if(!item)return;state[active]=item;const idx=ORDER.indexOf(active);for(const k of ORDER.slice(idx+1)){if(state[k]&&!available(k).some(x=>x.id===state[k].id))delete state[k]}persist();renderAll();const btn=$(`[data-add="${id}"]`);if(btn){btn.classList.add('is-added');btn.textContent='✓'}}
-function removePart(k){delete state[k];persist();renderAll()}
-function renderDraft(){const list=$('#builderDraftList');list.innerHTML=CATEGORIES.map(c=>{const x=state[c.key];return `<div class="builder-draft-item ${x?'has-part':''}"><div class="draft-item-main"><span class="draft-item-code">${c.short}</span><div><strong>${x?x.name:c.name}</strong><small>${x?fmt(x.price):'Компонент не выбран'}</small></div></div>${x?`<button class="draft-remove" data-remove="${c.key}" aria-label="Убрать ${c.name}">×</button>`:`<button class="draft-pick" data-pick="${c.key}">Добавить</button>`}</div>`}).join('');list.querySelectorAll('[data-remove]').forEach(b=>b.addEventListener('click',()=>removePart(b.dataset.remove)));list.querySelectorAll('[data-pick]').forEach(b=>b.addEventListener('click',()=>{active=b.dataset.pick;renderAll();$('#builderDraftZone').classList.remove('draft-expanded');window.scrollTo({top:0,behavior:'smooth'})}));const count=ORDER.filter(k=>state[k]).length,total=ORDER.reduce((s,k)=>s+(state[k]?.price||0),0),problem=issues();$('#builderTotal').textContent=fmt(total);$('#mobileDraftTotal').textContent=fmt(total);$('#mobileDraftCount').textContent=count;$('#draftProgressLabel').textContent=`${count} из ${ORDER.length} компонентов`;$('#draftProgressBar').style.width=(count/ORDER.length*100)+'%';const missing=ORDER.filter(k=>!state[k]);$('#builderStatus').textContent=problem.length?problem.join(' '):missing.length?`Добавь ещё ${missing.length} ${missing.length===1?'компонент':'компонента'} для полной сборки.`:'Все основные позиции выбраны. Можно отправить запрос менеджеру.';$('#builderStatus').className='builder-status'+(problem.length?' builder-warning':'');$('#sendBuild').disabled=!!problem.length||!!missing.length;$('#sendBuild').style.opacity=$('#sendBuild').disabled?'.45':'1';$('#clearBuild').disabled=!count}
-function renderAll(){renderCategories();renderProducts();renderDraft()}
-async function sendBuild(){const name=$('#builderName').value.trim(),phone=$('#builderPhone').value.trim(),msg=$('#builderMessage');if(!name||phone.length<6){msg.className='builder-warning';msg.textContent='Укажите имя и корректный номер телефона.';return}const btn=$('#sendBuild');btn.disabled=true;btn.textContent='Отправляем…';msg.textContent='';try{const res=await fetch('/api/demo-build',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,phone,parts:Object.fromEntries(ORDER.map(k=>[k,state[k]?.id||'']))})});const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||'Не удалось отправить сборку.');msg.className='builder-success';msg.textContent=`Запрос ${data.request_number} отправлен. Менеджер сможет связаться с вами.`;btn.textContent='Запрос отправлен ✓'}catch(err){msg.className='builder-warning';msg.textContent=err.message;btn.disabled=false;btn.textContent='Отправить сборку'}}
-if($('#builderCategories')){renderAll();$('#builderSearch').addEventListener('input',renderProducts);$('#sendBuild').addEventListener('click',sendBuild);$('#clearBuild').addEventListener('click',()=>{state={};persist();renderAll();$('#builderMessage').textContent=''});$('#mobileDraftToggle').addEventListener('click',()=>$('#builderDraftZone').classList.toggle('draft-expanded'));$('#draftClose').addEventListener('click',()=>$('#builderDraftZone').classList.remove('draft-expanded'));const menuOpen=$('#menuOpen'),menuClose=$('#menuClose'),backdrop=$('#menuBackdrop');if(menuOpen)menuOpen.addEventListener('click',()=>{document.body.classList.add('menu-open');$('#sideMenu').setAttribute('aria-hidden','false')});const closeMenu=()=>{document.body.classList.remove('menu-open');$('#sideMenu').setAttribute('aria-hidden','true')};if(menuClose)menuClose.addEventListener('click',closeMenu);if(backdrop)backdrop.addEventListener('click',closeMenu);}
+const CATEGORIES = [
+  {key:'cpu',name:'Процессоры',short:'CPU',hint:'Основа вычислительной мощности',icon:'CPU'},
+  {key:'gpu',name:'Видеокарты',short:'GPU',hint:'Графика, игры и рабочие задачи',icon:'GPU'},
+  {key:'board',name:'Материнские платы',short:'BOARD',hint:'Платформа и подключение компонентов',icon:'MB'},
+  {key:'ram',name:'Оперативная память',short:'RAM',hint:'Объём и скорость памяти',icon:'RAM'},
+  {key:'storage',name:'SSD / накопители',short:'SSD',hint:'Место для системы и файлов',icon:'SSD'},
+  {key:'psu',name:'Блоки питания',short:'PSU',hint:'Питание всей конфигурации',icon:'PSU'},
+  {key:'case',name:'Корпуса',short:'CASE',hint:'Формат и пространство системы',icon:'CASE'},
+  {key:'cooler',name:'Охлаждение',short:'COOL',hint:'Температуры и акустика',icon:'COOL'}
+];
+const ORDER = CATEGORIES.map(c => c.key);
+const $ = s => document.querySelector(s);
+const fmt = n => new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0}).format(n) + ' TMT';
+let active = 'cpu';
+let state = {};
+try {
+  const saved = JSON.parse(localStorage.getItem('corePcDraft') || '{}');
+  if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
+    for (const key of ORDER) {
+      const id = saved[key]?.id;
+      const found = PARTS[key].find(p => p.id === id);
+      if (found) state[key] = found;
+    }
+  }
+} catch (_) { state = {}; }
+
+function isCompatible(key, item) {
+  if (key === 'board' && state.cpu && item.platform !== state.cpu.platform) return false;
+  if (key === 'ram' && state.board && item.type !== state.board.memory) return false;
+  if (key === 'case' && state.board && state.board.form === 'ATX' && item.form !== 'ATX') return false;
+  if (key === 'case' && state.gpu && item.gpuMax < state.gpu.length) return false;
+  if (key === 'psu' && state.gpu && item.watt < state.gpu.minWatt) return false;
+  return true;
+}
+function available(key) { return PARTS[key].filter(item => isCompatible(key,item)); }
+function issues() {
+  const problems = [];
+  if (state.cpu && state.board && state.cpu.platform !== state.board.platform) problems.push('Сокет процессора не совпадает с материнской платой.');
+  if (state.board && state.ram && state.board.memory !== state.ram.type) problems.push('Тип памяти не поддерживается платой.');
+  if (state.board && state.case && state.board.form === 'ATX' && state.case.form !== 'ATX') problems.push('Плата ATX не помещается в выбранный корпус.');
+  if (state.gpu && state.case && state.gpu.length > state.case.gpuMax) problems.push('Видеокарта не помещается в корпус.');
+  if (state.gpu && state.psu && state.psu.watt < state.gpu.minWatt) problems.push('Мощности блока питания может быть недостаточно.');
+  return problems;
+}
+function persist() {
+  try { localStorage.setItem('corePcDraft', JSON.stringify(state)); } catch (_) {}
+}
+function renderCategories() {
+  const root = $('#builderCategories');
+  if (!root) return;
+  root.innerHTML = CATEGORIES.map(c => `
+    <button type="button" class="builder-category ${active === c.key ? 'is-active' : ''}" data-category="${c.key}" aria-pressed="${active === c.key}">
+      <span class="builder-category-icon">${c.icon}</span><span class="builder-category-name">${c.name}</span>
+      <span class="builder-category-count">${state[c.key] ? '✓' : '+'}</span>
+    </button>`).join('');
+}
+function renderProducts() {
+  const category = CATEGORIES.find(c => c.key === active) || CATEGORIES[0];
+  const search = ($('#builderSearch')?.value || '').trim().toLowerCase();
+  const items = available(active).filter(p => `${p.name} ${p.meta} ${p.maker}`.toLowerCase().includes(search));
+  $('#activeCategoryTitle').textContent = category.name;
+  $('#activeCategoryHint').textContent = category.hint;
+  $('#builderProductGrid').innerHTML = items.map(item => {
+    const selected = state[active]?.id === item.id;
+    return `<article class="builder-product-card">
+      <div class="builder-product-visual visual-${active}"><span>${item.tag}</span><strong>${item.maker}</strong><small>CORE COMPONENTS</small></div>
+      <div class="builder-product-info"><div class="builder-product-maker">${item.maker}</div><h3>${item.name}</h3><p>${item.meta}</p>
+        <div class="builder-product-buy"><strong>${fmt(item.price)}</strong><button type="button" class="builder-add ${selected?'is-added':''}" data-add="${item.id}" aria-label="${selected?'Выбрано':'Добавить в сборку'}">${selected?'✓':'+'}</button></div>
+      </div></article>`;
+  }).join('');
+  $('#builderEmpty').hidden = items.length > 0;
+}
+function renderDraft() {
+  const list = $('#builderDraftList');
+  list.innerHTML = CATEGORIES.map(c => {
+    const item = state[c.key];
+    return `<div class="builder-draft-item ${item?'has-part':''}">
+      <div class="draft-item-main"><span class="draft-item-code">${c.short}</span><div><strong>${item?item.name:c.name}</strong><small>${item?fmt(item.price):'Компонент не выбран'}</small></div></div>
+      ${item?`<button type="button" class="draft-remove" data-remove="${c.key}" aria-label="Удалить ${c.name}">×</button>`:`<button type="button" class="draft-pick" data-pick="${c.key}">Выбрать</button>`}
+    </div>`;
+  }).join('');
+  const count = ORDER.filter(k => state[k]).length;
+  const total = ORDER.reduce((sum,k) => sum + (state[k]?.price || 0), 0);
+  const problems = issues();
+  const missing = ORDER.filter(k => !state[k]);
+  $('#builderTotal').textContent = fmt(total);
+  $('#mobileDraftTotal').textContent = fmt(total);
+  $('#mobileDraftCount').textContent = count;
+  $('#draftProgressLabel').textContent = `${count} из ${ORDER.length} компонентов`;
+  $('#draftProgressBar').style.width = `${count / ORDER.length * 100}%`;
+  $('#builderStatus').textContent = problems.length ? problems.join(' ') : missing.length ? `Выбрано ${count} из ${ORDER.length}. Добавь оставшиеся компоненты.` : 'Все основные позиции выбраны. Можно отправить запрос менеджеру.';
+  $('#builderStatus').className = 'builder-status' + (problems.length ? ' builder-warning' : '');
+  $('#sendBuild').disabled = !!problems.length || !!missing.length;
+  $('#sendBuild').style.opacity = $('#sendBuild').disabled ? '.45' : '1';
+  $('#clearBuild').disabled = count === 0;
+}
+function renderAll() { renderCategories(); renderProducts(); renderDraft(); }
+function addPart(id) {
+  const item = PARTS[active].find(p => p.id === id);
+  if (!item) return;
+  state[active] = item;
+  // Re-check dependent selections after replacing a component.
+  for (const key of ORDER) if (state[key] && !isCompatible(key, state[key])) delete state[key];
+  persist(); renderAll();
+}
+function selectCategory(key) {
+  if (!PARTS[key]) return;
+  active = key; renderAll();
+  if (window.innerWidth <= 760) $('#builderDraftZone').classList.remove('draft-expanded');
+}
+function removePart(key) { delete state[key]; persist(); renderAll(); }
+async function sendBuild() {
+  const name = $('#builderName').value.trim(), phone = $('#builderPhone').value.trim(), message = $('#builderMessage');
+  if (!name || phone.replace(/\D/g,'').length < 6) { message.className='builder-warning'; message.textContent='Укажите имя и корректный номер телефона.'; return; }
+  const button = $('#sendBuild'); button.disabled = true; button.textContent = 'Отправляем…'; message.textContent = '';
+  try {
+    const response = await fetch('/api/demo-build',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,phone,parts:Object.fromEntries(ORDER.map(k => [k,state[k]?.id || '']))})});
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || 'Не удалось отправить сборку.');
+    message.className='builder-success'; message.textContent=`Запрос ${data.request_number} отправлен. Менеджер сможет связаться с вами.`; button.textContent='Запрос отправлен ✓';
+  } catch (error) { message.className='builder-warning'; message.textContent=error.message; button.disabled=false; button.textContent='Отправить сборку'; }
+}
+
+const categoryRoot = $('#builderCategories');
+categoryRoot?.addEventListener('click', event => { const button = event.target.closest('[data-category]'); if (button) selectCategory(button.dataset.category); });
+$('#builderProductGrid')?.addEventListener('click', event => { const button = event.target.closest('[data-add]'); if (button) addPart(button.dataset.add); });
+$('#builderDraftList')?.addEventListener('click', event => {
+  const remove = event.target.closest('[data-remove]'); if (remove) return removePart(remove.dataset.remove);
+  const pick = event.target.closest('[data-pick]'); if (pick) { selectCategory(pick.dataset.pick); window.scrollTo({top:0,behavior:'smooth'}); }
+});
+$('#builderSearch')?.addEventListener('input', renderProducts);
+$('#sendBuild')?.addEventListener('click', sendBuild);
+$('#clearBuild')?.addEventListener('click', () => { state = {}; persist(); renderAll(); $('#builderMessage').textContent=''; });
+$('#mobileDraftToggle')?.addEventListener('click', () => $('#builderDraftZone').classList.toggle('draft-expanded'));
+$('#draftClose')?.addEventListener('click', () => $('#builderDraftZone').classList.remove('draft-expanded'));
+const menuOpen = $('#menuOpen'), menuClose = $('#menuClose'), backdrop = $('#menuBackdrop');
+menuOpen?.addEventListener('click', () => { document.body.classList.add('menu-open'); $('#sideMenu').setAttribute('aria-hidden','false'); });
+const closeMenu = () => { document.body.classList.remove('menu-open'); $('#sideMenu').setAttribute('aria-hidden','true'); };
+menuClose?.addEventListener('click', closeMenu); backdrop?.addEventListener('click', closeMenu);
+renderAll();
