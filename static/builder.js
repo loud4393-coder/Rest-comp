@@ -1,37 +1,39 @@
+(function(){
+"use strict";
 /* CORE PC Builder — interactive three-zone component composer. */
 const PARTS = {
   cpu: [
-    {id:'cpu-9800',name:'AMD Ryzen 7 9800X3D',price:7200,platform:'AM5',meta:'8 ядер / 16 потоков · 3D V-Cache',tag:'GAMING CPU',maker:'AMD'},
-    {id:'cpu-9700',name:'AMD Ryzen 7 9700X',price:5900,platform:'AM5',meta:'8 ядер / 16 потоков',tag:'DESKTOP CPU',maker:'AMD'}
+    {id:'cpu-9800',image:'https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&fit=crop&w=900&q=85',name:'AMD Ryzen 7 9800X3D',price:7200,platform:'AM5',meta:'8 ядер / 16 потоков · 3D V-Cache',tag:'GAMING CPU',maker:'AMD'},
+    {id:'cpu-9700',image:'https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&fit=crop&w=900&q=85',name:'AMD Ryzen 7 9700X',price:5900,platform:'AM5',meta:'8 ядер / 16 потоков',tag:'DESKTOP CPU',maker:'AMD'}
   ],
   gpu: [
-    {id:'gpu-5070ti',name:'GeForce RTX 5070 Ti 16 GB',price:12900,length:305,minWatt:750,meta:'16 GB GDDR7 · ориентир 300 W',tag:'GRAPHICS',maker:'NVIDIA'},
-    {id:'gpu-5070',name:'GeForce RTX 5070 12 GB',price:9900,length:280,minWatt:650,meta:'12 GB GDDR7 · ориентир 250 W',tag:'GRAPHICS',maker:'NVIDIA'},
-    {id:'gpu-5060ti',name:'GeForce RTX 5060 Ti 16 GB',price:6900,length:250,minWatt:650,meta:'16 GB GDDR7 · ориентир 180 W',tag:'GRAPHICS',maker:'NVIDIA'}
+    {id:'gpu-5070ti',image:'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=900&q=85',name:'GeForce RTX 5070 Ti 16 GB',price:12900,length:305,minWatt:750,meta:'16 GB GDDR7 · ориентир 300 W',tag:'GRAPHICS',maker:'NVIDIA'},
+    {id:'gpu-5070',image:'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=900&q=85',name:'GeForce RTX 5070 12 GB',price:9900,length:280,minWatt:650,meta:'12 GB GDDR7 · ориентир 250 W',tag:'GRAPHICS',maker:'NVIDIA'},
+    {id:'gpu-5060ti',image:'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=900&q=85',name:'GeForce RTX 5060 Ti 16 GB',price:6900,length:250,minWatt:650,meta:'16 GB GDDR7 · ориентир 180 W',tag:'GRAPHICS',maker:'NVIDIA'}
   ],
   board: [
-    {id:'mb-b850',name:'ASUS TUF Gaming B850-PLUS',price:3150,platform:'AM5',memory:'DDR5',form:'ATX',meta:'AMD B850 · AM5 · DDR5 · ATX',tag:'MOTHERBOARD',maker:'ASUS'},
-    {id:'mb-b650m',name:'MSI B650M Mortar WiFi',price:2750,platform:'AM5',memory:'DDR5',form:'mATX',meta:'AMD B650 · AM5 · DDR5 · mATX',tag:'MOTHERBOARD',maker:'MSI'}
+    {id:'mb-b850',image:'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=85',name:'ASUS TUF Gaming B850-PLUS',price:3150,platform:'AM5',memory:'DDR5',form:'ATX',meta:'AMD B850 · AM5 · DDR5 · ATX',tag:'MOTHERBOARD',maker:'ASUS'},
+    {id:'mb-b650m',image:'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=85',name:'MSI B650M Mortar WiFi',price:2750,platform:'AM5',memory:'DDR5',form:'mATX',meta:'AMD B650 · AM5 · DDR5 · mATX',tag:'MOTHERBOARD',maker:'MSI'}
   ],
   ram: [
-    {id:'ram-32',name:'Kingston Fury Beast 32 GB DDR5',price:1850,type:'DDR5',meta:'2 × 16 GB · 6000 MT/s',tag:'MEMORY',maker:'KINGSTON'},
-    {id:'ram-64',name:'Kingston Fury Beast 64 GB DDR5',price:3200,type:'DDR5',meta:'2 × 32 GB · 6000 MT/s',tag:'MEMORY',maker:'KINGSTON'}
+    {id:'ram-32',image:'https://images.unsplash.com/photo-1562976540-1502c2145186?auto=format&fit=crop&w=900&q=85',name:'Kingston Fury Beast 32 GB DDR5',price:1850,type:'DDR5',meta:'2 × 16 GB · 6000 MT/s',tag:'MEMORY',maker:'KINGSTON'},
+    {id:'ram-64',image:'https://images.unsplash.com/photo-1562976540-1502c2145186?auto=format&fit=crop&w=900&q=85',name:'Kingston Fury Beast 64 GB DDR5',price:3200,type:'DDR5',meta:'2 × 32 GB · 6000 MT/s',tag:'MEMORY',maker:'KINGSTON'}
   ],
   storage: [
-    {id:'ssd-2tb',name:'Samsung 990 PRO 2 TB NVMe',price:2450,meta:'PCIe 4.0 · M.2 2280',tag:'NVME SSD',maker:'SAMSUNG'},
-    {id:'ssd-1tb',name:'WD Black SN770 1 TB NVMe',price:1250,meta:'PCIe 4.0 · M.2 2280',tag:'NVME SSD',maker:'WD'}
+    {id:'ssd-2tb',image:'https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?auto=format&fit=crop&w=900&q=85',name:'Samsung 990 PRO 2 TB NVMe',price:2450,meta:'PCIe 4.0 · M.2 2280',tag:'NVME SSD',maker:'SAMSUNG'},
+    {id:'ssd-1tb',image:'https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?auto=format&fit=crop&w=900&q=85',name:'WD Black SN770 1 TB NVMe',price:1250,meta:'PCIe 4.0 · M.2 2280',tag:'NVME SSD',maker:'WD'}
   ],
   psu: [
-    {id:'psu-850',name:'Corsair RM850e 850 W Gold',price:1850,watt:850,meta:'850 W · 80+ Gold · модульный',tag:'POWER SUPPLY',maker:'CORSAIR'},
-    {id:'psu-750',name:'DeepCool PN750M 750 W Gold',price:1350,watt:750,meta:'750 W · 80+ Gold',tag:'POWER SUPPLY',maker:'DEEPCOOL'}
+    {id:'psu-850',image:'https://images.unsplash.com/photo-1587202372634-32705e3bf49c?auto=format&fit=crop&w=900&q=85',name:'Corsair RM850e 850 W Gold',price:1850,watt:850,meta:'850 W · 80+ Gold · модульный',tag:'POWER SUPPLY',maker:'CORSAIR'},
+    {id:'psu-750',image:'https://images.unsplash.com/photo-1587202372634-32705e3bf49c?auto=format&fit=crop&w=900&q=85',name:'DeepCool PN750M 750 W Gold',price:1350,watt:750,meta:'750 W · 80+ Gold',tag:'POWER SUPPLY',maker:'DEEPCOOL'}
   ],
   case: [
-    {id:'case-atx',name:'Lian Li Lancool 216',price:1450,form:'ATX',gpuMax:392,meta:'Mid Tower · ATX · GPU до 392 мм',tag:'PC CASE',maker:'LIAN LI'},
-    {id:'case-matx',name:'DeepCool CH360',price:950,form:'mATX',gpuMax:320,meta:'mATX · GPU до 320 мм',tag:'PC CASE',maker:'DEEPCOOL'}
+    {id:'case-atx',image:'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=900&q=85',name:'Lian Li Lancool 216',price:1450,form:'ATX',gpuMax:392,meta:'Mid Tower · ATX · GPU до 392 мм',tag:'PC CASE',maker:'LIAN LI'},
+    {id:'case-matx',image:'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=900&q=85',name:'DeepCool CH360',price:950,form:'mATX',gpuMax:320,meta:'mATX · GPU до 320 мм',tag:'PC CASE',maker:'DEEPCOOL'}
   ],
   cooler: [
-    {id:'cooler-air',name:'DeepCool AK620',price:850,meta:'Воздушное охлаждение · башня',tag:'CPU COOLER',maker:'DEEPCOOL'},
-    {id:'cooler-liquid',name:'DeepCool LS720 360',price:1650,meta:'Жидкостное охлаждение · 360 мм',tag:'LIQUID COOLING',maker:'DEEPCOOL'}
+    {id:'cooler-air',image:'https://images.unsplash.com/photo-1587202372634-32705e3bf49c?auto=format&fit=crop&w=900&q=85',name:'DeepCool AK620',price:850,meta:'Воздушное охлаждение · башня',tag:'CPU COOLER',maker:'DEEPCOOL'},
+    {id:'cooler-liquid',image:'https://images.unsplash.com/photo-1587202372634-32705e3bf49c?auto=format&fit=crop&w=900&q=85',name:'DeepCool LS720 360',price:1650,meta:'Жидкостное охлаждение · 360 мм',tag:'LIQUID COOLING',maker:'DEEPCOOL'}
   ]
 };
 const CATEGORIES = [
@@ -98,10 +100,13 @@ function renderProducts() {
   $('#activeCategoryHint').textContent = category.hint;
   $('#builderProductGrid').innerHTML = items.map(item => {
     const selected = state[active]?.id === item.id;
+    const liked = Array.isArray(window.__coreFavs) ? window.__coreFavs.includes(item.id) : (typeof favorites !== 'undefined' && favorites.includes(item.id));
+    const detailUrl = `/product.html?id=${encodeURIComponent(item.id)}`;
     return `<article class="builder-product-card">
-      <div class="builder-product-visual visual-${active}"><span>${item.tag}</span><strong>${item.maker}</strong><small>CORE COMPONENTS</small></div>
-      <div class="builder-product-info"><div class="builder-product-maker">${item.maker}</div><h3>${item.name}</h3><p>${item.meta}</p>
-        <div class="builder-product-buy"><strong>${fmt(item.price)}</strong><button type="button" class="builder-add ${selected?'is-added':''}" data-add="${item.id}" aria-label="${selected?'Выбрано':'Добавить в сборку'}">${selected?'✓':'+'}</button></div>
+      <a class="builder-product-photo" href="${detailUrl}" aria-label="Подробнее: ${item.name}"><img src="${item.image}" alt="${item.name}" loading="lazy"><span class="builder-photo-tag">${item.tag}</span></a>
+      <button type="button" class="builder-heart ${liked?'is-favorite':''}" data-builder-fav="${item.id}" aria-label="${liked?'Убрать из':'Добавить в'} избранное">${liked?'♥':'♡'}</button>
+      <div class="builder-product-info"><div class="builder-product-maker">${item.maker}</div><a class="builder-product-title" href="${detailUrl}"><h3>${item.name}</h3></a><p>${item.meta}</p>
+        <div class="builder-product-buy"><strong>${fmt(item.price)}</strong><button type="button" class="builder-add ${selected?'is-added':''}" data-add="${item.id}" aria-label="${selected?'Выбрано':'Добавить'}" title="Добавить в сборку">${selected?'✓':'+'}</button></div>
       </div></article>`;
   }).join('');
   $('#builderEmpty').hidden = items.length > 0;
@@ -132,7 +137,7 @@ function renderDraft() {
 }
 function renderAll() { renderCategories(); renderProducts(); renderDraft(); }
 function addPart(id) {
-  const item = PARTS[active].find(p => p.id === id);
+  const item = (PARTS[active] || []).find(p => p.id === id);
   if (!item) return;
   state[active] = item;
   // Re-check dependent selections after replacing a component.
@@ -159,7 +164,11 @@ async function sendBuild() {
 
 const categoryRoot = $('#builderCategories');
 categoryRoot?.addEventListener('click', event => { const button = event.target.closest('[data-category]'); if (button) selectCategory(button.dataset.category); });
-$('#builderProductGrid')?.addEventListener('click', event => { const button = event.target.closest('[data-add]'); if (button) addPart(button.dataset.add); });
+$('#builderProductGrid')?.addEventListener('click', event => {
+  const heart = event.target.closest('[data-builder-fav]');
+  if (heart) { event.preventDefault(); event.stopPropagation(); if (typeof toggleFavorite === 'function') { toggleFavorite(heart.dataset.builderFav); renderProducts(); } return; }
+  const button = event.target.closest('[data-add]'); if (button) { event.preventDefault(); event.stopPropagation(); addPart(button.dataset.add); }
+});
 $('#builderDraftList')?.addEventListener('click', event => {
   const remove = event.target.closest('[data-remove]'); if (remove) return removePart(remove.dataset.remove);
   const pick = event.target.closest('[data-pick]'); if (pick) { selectCategory(pick.dataset.pick); window.scrollTo({top:0,behavior:'smooth'}); }
@@ -174,3 +183,5 @@ menuOpen?.addEventListener('click', () => { document.body.classList.add('menu-op
 const closeMenu = () => { document.body.classList.remove('menu-open'); $('#sideMenu').setAttribute('aria-hidden','true'); };
 menuClose?.addEventListener('click', closeMenu); backdrop?.addEventListener('click', closeMenu);
 renderAll();
+
+})();
